@@ -1,60 +1,66 @@
+
 <?php
 
-HEAD;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\KategoriController;
-use App\Http\Controllers\KategoriController;
-use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\PengaduanController;
+use App\Http\Controllers\TanggapanController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 // Halaman Guest
-Route::get('/', function () {
-    return view('guest.home');
-})->name('home');
+Route::get('/', [GuestController::class, 'index'])->name('guest.index');
 
+// Halaman Contact
 Route::get('/contact', function () {
     return view('guest.contact');
 })->name('contact');
 
-Route::get('/auth', [LoginController::class, 'showLogin'])
-    ->name('login');
+// Login
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('auth.login');
 
-Route::post('/auth', [LoginController::class, 'login'])
-    ->name('login.process');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('auth.login.process');
+});
 
-Route::post('/logout', [LoginController::class, 'logout'])
-    ->name('logout');
+// Semua pengguna yang sudah login
+Route::middleware('auth')->group(function () {
 
-use App\Http\Controllers\PengaduanController;
-use App\Http\Controllers\PengaduanController;
-use App\Http\Controllers\TanggapanController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Route;
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('auth.logout');
 
-Route::get('/', [GuestController::class, 'index'])->name('guest.index');
-9d3f9160fbd1e1cda3697cb806586094255ef1cc;
+    // Dashboard Mahasiswa
+    Route::get('/mahasiswa/dashboard', function () {
+        if (auth()->user()->role !== 'mahasiswa') {
+            abort(403, 'Kamu tidak memiliki akses ke halaman ini.');
+        }
 
-Route::get('/admin/dashboard', function () {
-    if (! session('admin_logged_in')) {
-        return redirect()->route('login')
-            ->with('error', 'Silakan login terlebih dahulu.');
-    }
+        return view('mahasiswa.dashboard');
+    })->name('mahasiswa.dashboard');
 
-    return view('admin.dashboard');
-})->name('admin.dashboard');
+    // Khusus Admin
+    Route::middleware('admin')->group(function () {
 
-HEAD;
-// CRUD
-Route::resource('kategori', KategoriController::class);
-Route::resource('mahasiswa', MahasiswaController::class);
-Route::resource('pengaduan', PengaduanController::class);
+        Route::get('/admin/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('admin.dashboard');
 
-Route::resource('kategori', KategoriController::class);
-Route::resource('mahasiswa', MahasiswaController::class);
-Route::resource('pengaduan', PengaduanController::class)->except(['show']);
-Route::resource('tanggapan', TanggapanController::class)->except(['show']);
-9d3f9160fbd1e1cda3697cb806586094255ef1cc;
-Route::resource('user', UserController::class);
+        // CRUD Admin
+        Route::resource('kategori', KategoriController::class);
+        Route::resource('mahasiswa', MahasiswaController::class);
+
+        Route::resource('pengaduan', PengaduanController::class)
+            ->except(['show']);
+
+        Route::resource('tanggapan', TanggapanController::class)
+            ->except(['show']);
+
+        Route::resource('user', UserController::class);
+    });
+});
+

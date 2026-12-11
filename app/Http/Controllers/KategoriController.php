@@ -12,7 +12,6 @@ class KategoriController extends Controller
     public function index()
     {
         $kategori = Kategori::latest()->get();
-
         return view('kategori.index', compact('kategori'));
     }
 
