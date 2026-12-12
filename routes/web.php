@@ -25,22 +25,38 @@ Route::get('/contact', function () {
 
 
 // ==========================================
-// LOGIN DAN REGISTRASI
+// LOGIN, REGISTRASI, DAN RESET PASSWORD
 // ==========================================
 
 Route::middleware('guest')->group(function () {
 
+    // Login
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('auth.login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('auth.login.process');
 
+    // Registrasi
     Route::get('/register', [AuthController::class, 'showRegister'])
         ->name('auth.register');
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('auth.register.process');
+
+    // Lupa Password
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+        ->name('password.email');
+
+    // Reset Password
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+        ->name('password.update');
 });
 
 
@@ -128,13 +144,11 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('admin')->group(function () {
 
-        // Dashboard Admin dengan data dari database
+        // Dashboard Admin
         Route::get('/admin/dashboard', function () {
 
-            // Menghitung total pengaduan
             $totalPengaduan = Pengaduan::count();
 
-            // Menghitung pengaduan berdasarkan status
             $pengaduanMenunggu = Pengaduan::where(
                 'status',
                 'Menunggu'
@@ -150,16 +164,14 @@ Route::middleware('auth')->group(function () {
                 'Selesai'
             )->count();
 
-
-            // Menghitung pengaduan berdasarkan kategori
+            // Laporan berdasarkan kategori
             $laporanKategori = Pengaduan::selectRaw(
                 'kategori, COUNT(*) as jumlah'
             )
                 ->groupBy('kategori')
                 ->get();
 
-
-            // Menampilkan semua status meskipun jumlahnya 0
+            // Semua status tetap ditampilkan meskipun jumlahnya 0
             $statusList = [
                 'Menunggu',
                 'Diproses',
@@ -182,8 +194,7 @@ Route::middleware('auth')->group(function () {
 
             });
 
-
-            // Mengambil 5 pengaduan terbaru
+            // 5 Pengaduan terbaru
             $pengaduanTerbaru = Pengaduan::with([
                 'mahasiswa',
                 'kategoriData'
@@ -191,7 +202,6 @@ Route::middleware('auth')->group(function () {
                 ->latest()
                 ->take(5)
                 ->get();
-
 
             return view('admin.dashboard', compact(
                 'totalPengaduan',

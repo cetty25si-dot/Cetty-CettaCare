@@ -55,6 +55,20 @@
             border-radius: 6px;
         }
 
+        .forgot-password {
+            display: block;
+            text-align: right;
+            margin-top: -8px;
+            margin-bottom: 18px;
+            color: #176b55;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
         button {
             width: 100%;
             padding: 12px;
@@ -143,6 +157,10 @@
             placeholder="Masukkan password"
             required
         >
+
+        <a href="{{ route('password.request') }}" class="forgot-password">
+            Lupa Password?
+        </a>
 
         <button type="submit">Login</button>
     </form>
