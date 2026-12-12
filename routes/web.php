@@ -6,6 +6,7 @@ use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MahasiswaPengaduanController;
 use App\Http\Controllers\PengaduanController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TanggapanController;
 use App\Http\Controllers\UserController;
 use App\Models\Pengaduan;
@@ -75,6 +76,19 @@ Route::middleware('auth')->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('auth.logout');
+
+
+    // ======================================
+    // FOTO PROFIL SEMUA PENGGUNA
+    // ======================================
+
+    // Upload dan update foto profil
+    Route::post('/profil/foto', [ProfilController::class, 'updateFoto'])
+        ->name('profil.foto.update');
+
+    // Hapus foto profil
+    Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])
+        ->name('profil.foto.delete');
 
 
     // ======================================
