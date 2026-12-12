@@ -8,6 +8,7 @@ use App\Http\Controllers\MahasiswaPengaduanController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\TanggapanController;
 use App\Http\Controllers\UserController;
+use App\Models\Pengaduan;
 use Illuminate\Support\Facades\Route;
 
 // ==========================================
@@ -29,14 +30,12 @@ Route::get('/contact', function () {
 
 Route::middleware('guest')->group(function () {
 
-    // Login
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('auth.login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('auth.login.process');
 
-    // Registrasi Mahasiswa
     Route::get('/register', [AuthController::class, 'showRegister'])
         ->name('auth.register');
 
@@ -57,7 +56,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ======================================
-    // DASHBOARD DAN FITUR MAHASISWA
+    // FITUR MAHASISWA
     // ======================================
 
     // Dashboard Mahasiswa
@@ -129,27 +128,162 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('admin')->group(function () {
 
-        // Dashboard Admin
+        // Dashboard Admin dengan data dari database
         Route::get('/admin/dashboard', function () {
-            return view('admin.dashboard');
+
+            // Menghitung total pengaduan
+            $totalPengaduan = Pengaduan::count();
+
+            // Menghitung pengaduan berdasarkan status
+            $pengaduanMenunggu = Pengaduan::where(
+                'status',
+                'Menunggu'
+            )->count();
+
+            $pengaduanDiproses = Pengaduan::where(
+                'status',
+                'Diproses'
+            )->count();
+
+            $pengaduanSelesai = Pengaduan::where(
+                'status',
+                'Selesai'
+            )->count();
+
+
+            // Menghitung pengaduan berdasarkan kategori
+            $laporanKategori = Pengaduan::selectRaw(
+                'kategori, COUNT(*) as jumlah'
+            )
+                ->groupBy('kategori')
+                ->get();
+
+
+            // Menampilkan semua status meskipun jumlahnya 0
+            $statusList = [
+                'Menunggu',
+                'Diproses',
+                'Selesai'
+            ];
+
+            $jumlahPerStatus = Pengaduan::selectRaw(
+                'status, COUNT(*) as jumlah'
+            )
+                ->whereIn('status', $statusList)
+                ->groupBy('status')
+                ->pluck('jumlah', 'status');
+
+            $laporanStatus = collect($statusList)->map(function ($status) use ($jumlahPerStatus) {
+
+                return (object) [
+                    'status' => $status,
+                    'jumlah' => (int) ($jumlahPerStatus[$status] ?? 0)
+                ];
+
+            });
+
+
+            // Mengambil 5 pengaduan terbaru
+            $pengaduanTerbaru = Pengaduan::with([
+                'mahasiswa',
+                'kategoriData'
+            ])
+                ->latest()
+                ->take(5)
+                ->get();
+
+
+            return view('admin.dashboard', compact(
+                'totalPengaduan',
+                'pengaduanMenunggu',
+                'pengaduanDiproses',
+                'pengaduanSelesai',
+                'laporanKategori',
+                'laporanStatus',
+                'pengaduanTerbaru'
+            ));
+
         })->name('admin.dashboard');
 
-        // CRUD Kategori
+
+        // ==================================
+        // HALAMAN LAPORAN
+        // ==================================
+
+        Route::get('/admin/laporan', function () {
+
+            $totalPengaduan = Pengaduan::count();
+
+            $laporanKategori = Pengaduan::selectRaw(
+                'kategori, COUNT(*) as jumlah'
+            )
+                ->groupBy('kategori')
+                ->get();
+
+            $laporanStatus = Pengaduan::selectRaw(
+                'status, COUNT(*) as jumlah'
+            )
+                ->groupBy('status')
+                ->get();
+
+            return view('admin.laporan.index', compact(
+                'totalPengaduan',
+                'laporanKategori',
+                'laporanStatus'
+            ));
+
+        })->name('laporan.index');
+
+
+        // ==================================
+        // HALAMAN PROFIL ADMIN
+        // ==================================
+
+        Route::get('/admin/profil', function () {
+
+            $user = auth()->user();
+
+            return view('admin.profil.index', compact('user'));
+
+        })->name('profil.index');
+
+
+        // ==================================
+        // CRUD KATEGORI
+        // ==================================
+
         Route::resource('kategori', KategoriController::class);
 
-        // CRUD Mahasiswa
+
+        // ==================================
+        // CRUD MAHASISWA
+        // ==================================
+
         Route::resource('mahasiswa', MahasiswaController::class);
 
-        // CRUD Pengaduan
+
+        // ==================================
+        // CRUD PENGADUAN
+        // ==================================
+
         Route::resource('pengaduan', PengaduanController::class)
             ->except(['show']);
 
-        // CRUD Tanggapan
+
+        // ==================================
+        // CRUD TANGGAPAN
+        // ==================================
+
         Route::resource('tanggapan', TanggapanController::class)
             ->except(['show']);
 
-        // CRUD User
+
+        // ==================================
+        // CRUD USER
+        // ==================================
+
         Route::resource('user', UserController::class);
+
     });
 
 });

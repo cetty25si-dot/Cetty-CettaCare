@@ -43,6 +43,9 @@ class MahasiswaPengaduanController extends Controller
             404
         );
 
+        // Mengambil tanggapan admin berdasarkan pengaduan
+        $pengaduan->load('tanggapan');
+
         return view('mahasiswa.pengaduan.show', compact('pengaduan'));
     }
 

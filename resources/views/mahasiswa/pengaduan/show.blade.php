@@ -62,6 +62,7 @@
             padding: 12px;
             border-radius: 7px;
             overflow-wrap: anywhere;
+            white-space: pre-line;
         }
 
         .status {
@@ -90,6 +91,56 @@
         .ditolak {
             background: #f8d7da;
             color: #842029;
+        }
+
+        .response-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+
+        .response-section h3 {
+            color: #2457a7;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        .response-card {
+            background: #f8faff;
+            border-left: 4px solid #2457a7;
+            padding: 18px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .response-card .admin-name {
+            color: #2457a7;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .response-card .response-text {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .response-date {
+            color: #888;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .no-response {
+            background: #fff8e6;
+            color: #856404;
+            padding: 15px;
+            border-radius: 7px;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .back {
@@ -162,6 +213,41 @@
                     {{ $pengaduan->status }}
                 </span>
             </p>
+        </div>
+
+        <!-- TANGGAPAN ADMIN -->
+        <div class="response-section">
+
+            <h3>Tanggapan Admin</h3>
+
+            @forelse($pengaduan->tanggapan as $item)
+
+                <div class="response-card">
+
+                    <div class="admin-name">
+                        {{ $item->nama_admin }}
+                    </div>
+
+                    <div class="response-text">
+                        {{ $item->isi_tanggapan }}
+                    </div>
+
+                    <div class="response-date">
+                        Tanggal tanggapan:
+                        {{ $item->created_at->format('d-m-Y H:i') }}
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="no-response">
+                    Pengaduan kamu belum mendapatkan tanggapan dari admin.
+                    Silakan periksa kembali nanti.
+                </div>
+
+            @endforelse
+
         </div>
 
         <a href="{{ route('mahasiswa.pengaduan.index') }}" class="back">
