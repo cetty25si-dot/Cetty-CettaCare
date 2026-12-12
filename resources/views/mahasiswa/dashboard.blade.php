@@ -1,31 +1,348 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Mahasiswa - CettaCare</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #1769aa;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 28px 20px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .brand-desc {
+            font-size: 12px;
+            color: #dceeff;
+            margin-bottom: 40px;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            color: #c9e4ff;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .menu a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: #ffffff;
+            color: #1769aa;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .logout button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ffffff;
+            border-radius: 7px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout button:hover {
+            background: white;
+            color: #1769aa;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar h2 {
+            font-size: 23px;
+        }
+
+        .user-info {
+            background: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .welcome {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+            border-left: 5px solid #1769aa;
+        }
+
+        .welcome h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 11px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 27px;
+            color: #1769aa;
+        }
+
+        .content-box {
+            background: white;
+            padding: 25px;
+            border-radius: 11px;
+            margin-bottom: 25px;
+        }
+
+        .content-box p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .action-button {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 11px 18px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .action-button:hover {
+            background: #10558d;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8995a3;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+                padding: 22px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .logout {
+                position: static;
+                margin-top: 20px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Selamat Datang di CettaCare</h1>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">CettaCare</div>
+        <p class="brand-desc">Sistem Informasi Pengaduan Mahasiswa</p>
 
-    <p>Halo, {{ Auth::user()->name }}!</p>
-    <p>Ini adalah halaman Dashboard Mahasiswa.</p>
+        <p class="menu-title">Menu Utama</p>
 
-    <h3>Menu Mahasiswa</h3>
+        <nav class="menu">
+            <a href="{{ route('mahasiswa.dashboard') }}" class="active">
+                Dashboard
+            </a>
 
-    <ul>
-        <li>Ajukan Pengaduan</li>
-        <li>Riwayat Pengaduan</li>
-        <li>Profil</li>
-    </ul>
+            <a href="#ajukan">Ajukan Pengaduan</a>
+            <a href="#riwayat">Riwayat Pengaduan</a>
+            <a href="#profil">Profil Saya</a>
+        </nav>
 
-    <form action="{{ route('auth.logout') }}" method="POST">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
+        <form action="{{ route('auth.logout') }}" method="POST" class="logout">
+            @csrf
+            <button type="submit">Logout</button>
+        </form>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <div class="topbar">
+            <h2>Dashboard Mahasiswa</h2>
+
+            <div class="user-info">
+                {{ Auth::user()->name }}
+            </div>
+        </div>
+
+        <!-- Welcome -->
+        <section class="welcome">
+            <h1>Selamat Datang, {{ Auth::user()->name }}!</h1>
+            <p>
+                Selamat datang di CettaCare. Sampaikan pengaduanmu
+                dan pantau perkembangannya dengan mudah melalui sistem ini.
+            </p>
+        </section>
+
+        <!-- Ringkasan -->
+        <h3 class="section-title">Ringkasan Pengaduan</h3>
+
+        <section class="cards">
+            <div class="card">
+                <p>Total Pengaduan</p>
+                <h2>0</h2>
+            </div>
+
+            <div class="card">
+                <p>Sedang Diproses</p>
+                <h2>0</h2>
+            </div>
+
+            <div class="card">
+                <p>Pengaduan Selesai</p>
+                <h2>0</h2>
+            </div>
+        </section>
+
+        <!-- Ajukan Pengaduan -->
+        <section class="content-box" id="ajukan">
+            <h3 class="section-title">Ajukan Pengaduan</h3>
+
+            <p>
+                Temukan kendala atau permasalahan di lingkungan kampus?
+                Sampaikan pengaduan melalui CettaCare agar dapat ditindaklanjuti.
+            </p>
+
+            <a href="#ajukan" class="action-button">
+                Buat Pengaduan
+            </a>
+        </section>
+
+        <!-- Riwayat -->
+        <section class="content-box" id="riwayat">
+            <h3 class="section-title">Riwayat Pengaduan</h3>
+
+            <p>
+                Riwayat pengaduan yang telah kamu kirimkan akan ditampilkan
+                pada bagian ini.
+            </p>
+        </section>
+
+        <!-- Profil -->
+        <section class="content-box" id="profil">
+            <h3 class="section-title">Profil Saya</h3>
+
+            @if ($mahasiswa)
+                <p><strong>Nama Lengkap:</strong> {{ $mahasiswa->nama }}</p>
+                <p><strong>NIM:</strong> {{ $mahasiswa->nim }}</p>
+                <p><strong>Email:</strong> {{ $mahasiswa->email }}</p>
+                <p><strong>Program Studi:</strong> {{ $mahasiswa->program_studi }}</p>
+            @else
+                <p>Data profil mahasiswa belum tersedia.</p>
+            @endif
+        </section>
+
+        <div class="footer">
+            © 2026 CettaCare. Sistem Informasi Pengaduan Mahasiswa.
+        </div>
+
+    </main>
 
 </body>
 </html>
-

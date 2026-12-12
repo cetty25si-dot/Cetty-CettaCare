@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -39,6 +40,44 @@ class AuthController extends Controller
         return back()
             ->withInput($request->only('email'))
             ->with('error', 'Email atau password yang kamu masukkan salah.');
+    }
+
+    // Menampilkan halaman registrasi
+    public function showRegister()
+    {
+        if (Auth::check()) {
+            return $this->redirectByRole();
+        }
+
+        return view('auth.register');
+    }
+
+    // Memproses registrasi mahasiswa
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        $user = new User();
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+        $user->password = $validated['password'];
+        $user->role = 'mahasiswa';
+        $user->save();
+
+        return redirect()->route('auth.login')
+            ->with('success', 'Registrasi berhasil! Silakan login.');
     }
 
     // Mengarahkan pengguna berdasarkan role

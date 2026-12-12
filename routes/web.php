@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AuthController;
@@ -11,20 +10,30 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Guest
-Route::get('/', [GuestController::class, 'index'])->name('guest.index');
+Route::get('/', [GuestController::class, 'index'])
+    ->name('guest.index');
 
 // Halaman Contact
 Route::get('/contact', function () {
     return view('guest.contact');
 })->name('contact');
 
-// Login
+// Login dan Registrasi
 Route::middleware('guest')->group(function () {
+
+    // Login
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('auth.login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('auth.login.process');
+
+    // Registrasi Mahasiswa
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('auth.register');
+
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('auth.register.process');
 });
 
 // Semua pengguna yang sudah login
@@ -34,18 +43,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('auth.logout');
 
-    // Dashboard Mahasiswa
-    Route::get('/mahasiswa/dashboard', function () {
-        if (auth()->user()->role !== 'mahasiswa') {
-            abort(403, 'Kamu tidak memiliki akses ke halaman ini.');
-        }
+   // Dashboard Mahasiswa
+Route::get('/mahasiswa/dashboard', function () {
+    if (auth()->user()->role !== 'mahasiswa') {
+        abort(403, 'Kamu tidak memiliki akses ke halaman ini.');
+    }
 
-        return view('mahasiswa.dashboard');
-    })->name('mahasiswa.dashboard');
+    $mahasiswa = auth()->user()->mahasiswa;
 
+    return view('mahasiswa.dashboard', compact('mahasiswa'));
+})->name('mahasiswa.dashboard');
     // Khusus Admin
     Route::middleware('admin')->group(function () {
 
+        // Dashboard Admin
         Route::get('/admin/dashboard', function () {
             return view('admin.dashboard');
         })->name('admin.dashboard');
@@ -63,4 +74,3 @@ Route::middleware('auth')->group(function () {
         Route::resource('user', UserController::class);
     });
 });
-
