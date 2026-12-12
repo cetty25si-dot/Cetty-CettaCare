@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -109,7 +110,7 @@
             padding: 11px 18px;
             border-radius: 8px;
             font-size: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
         }
 
         .welcome {
@@ -130,6 +131,26 @@
             line-height: 1.6;
         }
 
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
         .section-title {
             font-size: 18px;
             margin-bottom: 18px;
@@ -146,7 +167,7 @@
             background: white;
             padding: 23px;
             border-radius: 11px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
         }
 
         .card p {
@@ -249,8 +270,13 @@
                 Dashboard
             </a>
 
-            <a href="#ajukan">Ajukan Pengaduan</a>
-            <a href="#riwayat">Riwayat Pengaduan</a>
+            <a href="{{ route('mahasiswa.pengaduan.create') }}">
+                Ajukan Pengaduan
+            </a>
+
+            <a href="{{ route('mahasiswa.pengaduan.index') }}">
+                Riwayat Pengaduan
+            </a>
             <a href="#profil">Profil Saya</a>
         </nav>
 
@@ -271,6 +297,19 @@
             </div>
         </div>
 
+        <!-- Notifikasi -->
+        @if (session('success'))
+            <div class="alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <!-- Welcome -->
         <section class="welcome">
             <h1>Selamat Datang, {{ Auth::user()->name }}!</h1>
@@ -286,17 +325,17 @@
         <section class="cards">
             <div class="card">
                 <p>Total Pengaduan</p>
-                <h2>0</h2>
+                <h2>{{ $totalPengaduan }}</h2>
             </div>
 
             <div class="card">
                 <p>Sedang Diproses</p>
-                <h2>0</h2>
+                <h2>{{ $pengaduanDiproses }}</h2>
             </div>
 
             <div class="card">
                 <p>Pengaduan Selesai</p>
-                <h2>0</h2>
+                <h2>{{ $pengaduanSelesai }}</h2>
             </div>
         </section>
 
@@ -309,7 +348,7 @@
                 Sampaikan pengaduan melalui CettaCare agar dapat ditindaklanjuti.
             </p>
 
-            <a href="#ajukan" class="action-button">
+            <a href="{{ route('mahasiswa.pengaduan.create') }}" class="action-button">
                 Buat Pengaduan
             </a>
         </section>
@@ -345,4 +384,5 @@
     </main>
 
 </body>
+
 </html>
