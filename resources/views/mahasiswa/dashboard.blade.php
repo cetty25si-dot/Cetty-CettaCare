@@ -111,6 +111,30 @@
             border-radius: 8px;
             font-size: 14px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-photo {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #dceeff;
+        }
+
+        .user-placeholder {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #1769aa;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 17px;
         }
 
         .welcome {
@@ -203,10 +227,83 @@
             text-decoration: none;
             border-radius: 6px;
             font-size: 14px;
+            border: none;
+            cursor: pointer;
         }
 
         .action-button:hover {
             background: #10558d;
+            color: white;
+        }
+
+        .profile-photo-section {
+            text-align: center;
+            padding-bottom: 25px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .profile-photo {
+            width: 115px;
+            height: 115px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #dceeff;
+            margin-bottom: 12px;
+        }
+
+        .profile-placeholder {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            background: #1769aa;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            margin: 0 auto 12px;
+        }
+
+        .file-input {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            margin: 12px auto;
+            padding: 10px;
+            border: 1px solid #dce3eb;
+            border-radius: 7px;
+            background: #fff;
+        }
+
+        .btn-delete {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 17px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-delete:hover {
+            background: #bb2d3b;
+        }
+
+        .profile-info {
+            padding: 10px 0;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .profile-info:last-child {
+            border-bottom: none;
+        }
+
+        .profile-info strong {
+            color: #263445;
         }
 
         .footer {
@@ -277,6 +374,7 @@
             <a href="{{ route('mahasiswa.pengaduan.index') }}">
                 Riwayat Pengaduan
             </a>
+
             <a href="#profil">Profil Saya</a>
         </nav>
 
@@ -293,7 +391,19 @@
             <h2>Dashboard Mahasiswa</h2>
 
             <div class="user-info">
-                {{ Auth::user()->name }}
+
+                @if (Auth::user()->foto_profil)
+                    <img
+                        src="{{ asset('storage/' . Auth::user()->foto_profil) }}"
+                        alt="Foto Profil"
+                        class="user-photo">
+                @else
+                    <div class="user-placeholder">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    </div>
+                @endif
+
+                <span>{{ Auth::user()->name }}</span>
             </div>
         </div>
 
@@ -307,6 +417,14 @@
         @if (session('error'))
             <div class="alert-danger">
                 {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert-danger">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
             </div>
         @endif
 
@@ -367,14 +485,81 @@
         <section class="content-box" id="profil">
             <h3 class="section-title">Profil Saya</h3>
 
+            <!-- Foto Profil -->
+            <div class="profile-photo-section">
+
+                @if (Auth::user()->foto_profil)
+                    <img
+                        src="{{ asset('storage/' . Auth::user()->foto_profil) }}"
+                        alt="Foto Profil Mahasiswa"
+                        class="profile-photo">
+                @else
+                    <div class="profile-placeholder">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    </div>
+                @endif
+
+                <p>Foto Profil Saya</p>
+
+                <form action="{{ route('profil.foto.update') }}"
+                      method="POST"
+                      enctype="multipart/form-data">
+
+                    @csrf
+
+                    <input
+                        type="file"
+                        name="foto_profil"
+                        class="file-input"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        required>
+
+                    <button type="submit" class="action-button">
+                        Simpan Foto Profil
+                    </button>
+                </form>
+
+                @if (Auth::user()->foto_profil)
+                    <form action="{{ route('profil.foto.delete') }}"
+                          method="POST"
+                          onsubmit="return confirm('Yakin ingin menghapus foto profil?')">
+
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit" class="btn-delete">
+                            Hapus Foto Profil
+                        </button>
+                    </form>
+                @endif
+
+                <p style="margin-top: 12px; font-size: 12px;">
+                    Format JPG, JPEG, PNG, atau WEBP. Ukuran maksimal 2 MB.
+                </p>
+
+            </div>
+
+            <!-- Informasi Mahasiswa -->
             @if ($mahasiswa)
-                <p><strong>Nama Lengkap:</strong> {{ $mahasiswa->nama }}</p>
-                <p><strong>NIM:</strong> {{ $mahasiswa->nim }}</p>
-                <p><strong>Email:</strong> {{ $mahasiswa->email }}</p>
-                <p><strong>Program Studi:</strong> {{ $mahasiswa->program_studi }}</p>
+                <div class="profile-info">
+                    <p><strong>Nama Lengkap:</strong> {{ $mahasiswa->nama }}</p>
+                </div>
+
+                <div class="profile-info">
+                    <p><strong>NIM:</strong> {{ $mahasiswa->nim }}</p>
+                </div>
+
+                <div class="profile-info">
+                    <p><strong>Email:</strong> {{ $mahasiswa->email }}</p>
+                </div>
+
+                <div class="profile-info">
+                    <p><strong>Program Studi:</strong> {{ $mahasiswa->program_studi }}</p>
+                </div>
             @else
                 <p>Data profil mahasiswa belum tersedia.</p>
             @endif
+
         </section>
 
         <div class="footer">
