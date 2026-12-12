@@ -18,17 +18,23 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [GuestController::class, 'index'])
     ->name('guest.index');
 
-// Halaman Contact
 Route::get('/contact', function () {
     return view('guest.contact');
 })->name('contact');
 
 
 // ==========================================
-// LOGIN, REGISTRASI, DAN RESET PASSWORD
+// LOGIN, REGISTRASI, RESET PASSWORD
 // ==========================================
 
 Route::middleware('guest')->group(function () {
+
+    // Login Google
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])
+        ->name('auth.google');
+
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])
+        ->name('auth.google.callback');
 
     // Login
     Route::get('/login', [AuthController::class, 'showLogin'])
@@ -75,7 +81,6 @@ Route::middleware('auth')->group(function () {
     // FITUR MAHASISWA
     // ======================================
 
-    // Dashboard Mahasiswa
     Route::get('/mahasiswa/dashboard', function () {
 
         if (auth()->user()->role !== 'mahasiswa') {
@@ -110,7 +115,7 @@ Route::middleware('auth')->group(function () {
     })->name('mahasiswa.dashboard');
 
 
-    // Riwayat Pengaduan Mahasiswa
+    // Riwayat Pengaduan
     Route::get('/mahasiswa/pengaduan/riwayat', [
         MahasiswaPengaduanController::class,
         'index'
@@ -131,7 +136,7 @@ Route::middleware('auth')->group(function () {
     ])->name('mahasiswa.pengaduan.store');
 
 
-    // Detail Pengaduan Mahasiswa
+    // Detail Pengaduan
     Route::get('/mahasiswa/pengaduan/{pengaduan}', [
         MahasiswaPengaduanController::class,
         'show'
@@ -164,14 +169,12 @@ Route::middleware('auth')->group(function () {
                 'Selesai'
             )->count();
 
-            // Laporan berdasarkan kategori
             $laporanKategori = Pengaduan::selectRaw(
                 'kategori, COUNT(*) as jumlah'
             )
                 ->groupBy('kategori')
                 ->get();
 
-            // Semua status tetap ditampilkan meskipun jumlahnya 0
             $statusList = [
                 'Menunggu',
                 'Diproses',
@@ -194,7 +197,6 @@ Route::middleware('auth')->group(function () {
 
             });
 
-            // 5 Pengaduan terbaru
             $pengaduanTerbaru = Pengaduan::with([
                 'mahasiswa',
                 'kategoriData'
@@ -216,10 +218,7 @@ Route::middleware('auth')->group(function () {
         })->name('admin.dashboard');
 
 
-        // ==================================
-        // HALAMAN LAPORAN
-        // ==================================
-
+        // Halaman Laporan
         Route::get('/admin/laporan', function () {
 
             $totalPengaduan = Pengaduan::count();
@@ -245,10 +244,7 @@ Route::middleware('auth')->group(function () {
         })->name('laporan.index');
 
 
-        // ==================================
-        // HALAMAN PROFIL ADMIN
-        // ==================================
-
+        // Profil Admin
         Route::get('/admin/profil', function () {
 
             $user = auth()->user();
@@ -258,40 +254,21 @@ Route::middleware('auth')->group(function () {
         })->name('profil.index');
 
 
-        // ==================================
-        // CRUD KATEGORI
-        // ==================================
-
+        // CRUD Kategori
         Route::resource('kategori', KategoriController::class);
 
-
-        // ==================================
-        // CRUD MAHASISWA
-        // ==================================
-
+        // CRUD Mahasiswa
         Route::resource('mahasiswa', MahasiswaController::class);
 
-
-        // ==================================
-        // CRUD PENGADUAN
-        // ==================================
-
+        // CRUD Pengaduan
         Route::resource('pengaduan', PengaduanController::class)
             ->except(['show']);
 
-
-        // ==================================
-        // CRUD TANGGAPAN
-        // ==================================
-
+        // CRUD Tanggapan
         Route::resource('tanggapan', TanggapanController::class)
             ->except(['show']);
 
-
-        // ==================================
-        // CRUD USER
-        // ==================================
-
+        // CRUD User
         Route::resource('user', UserController::class);
 
     });

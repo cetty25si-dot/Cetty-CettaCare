@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Mail\GoogleWelcomeMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\PasswordReset;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -23,7 +27,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    // Memproses login
+    // Memproses login biasa
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -186,6 +190,81 @@ class AuthController extends Controller
         ]);
     }
 
+    // ==========================================
+    // LOGIN DENGAN GOOGLE
+    // ==========================================
+
+    // Mengarahkan pengguna ke halaman Google
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    // Memproses callback dari Google
+    public function handleGoogleCallback(Request $request)
+    {
+        try {
+            $googleUser = Socialite::driver('google')->user();
+
+            $email = $googleUser->getEmail();
+
+            if (!$email) {
+                return redirect()->route('auth.login')
+                    ->with('error', 'Email Google tidak berhasil ditemukan.');
+            }
+
+            // Mencari akun berdasarkan email yang sudah terdaftar
+            $user = User::where('email', $email)->first();
+
+            if (!$user) {
+                return redirect()->route('auth.login')
+                    ->with('error', 'Email Google belum terdaftar di CettaCare. Silakan registrasi terlebih dahulu.');
+            }
+
+            // Memastikan role akun dikenali
+            if (!in_array($user->role, ['admin', 'mahasiswa'], true)) {
+                return redirect()->route('auth.login')
+                    ->with('error', 'Role akun tidak dikenali.');
+            }
+
+            // Login menggunakan akun yang sudah terdaftar
+            Auth::login($user);
+
+            $request->session()->regenerate();
+
+            // Mengirim email selamat datang hanya satu kali
+            if (is_null($user->google_welcome_email_sent_at)) {
+                try {
+                    Mail::to($user->email)->send(
+                        new GoogleWelcomeMail($user->name)
+                    );
+
+                    // Menandai bahwa email selamat datang sudah dikirim
+                    $user->forceFill([
+                        'google_welcome_email_sent_at' => now(),
+                    ])->save();
+
+                } catch (Throwable $e) {
+                    // Login tetap berhasil meskipun email gagal dikirim
+                    report($e);
+                }
+            }
+
+            return $this->redirectByRole()
+                ->with('success', 'Login dengan Google berhasil! Selamat datang di CettaCare.');
+
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('auth.login')
+                ->with('error', 'Login dengan Google gagal. Silakan coba lagi.');
+        }
+    }
+
+    // ==========================================
+    // PENGATURAN ROLE
+    // ==========================================
+
     // Mengarahkan pengguna berdasarkan role
     private function redirectByRole()
     {
@@ -203,6 +282,10 @@ class AuthController extends Controller
 
         abort(403, 'Role akun tidak dikenali.');
     }
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
 
     // Proses logout
     public function logout(Request $request)
