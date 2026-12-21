@@ -34,4 +34,9 @@ class Pengaduan extends Model
     {
         return $this->hasMany(Tanggapan::class, 'pengaduan_id');
     }
+
+    public function lampiran(): HasMany
+    {
+        return $this->hasMany(LampiranPengaduan::class, 'pengaduan_id');
+    }
 }

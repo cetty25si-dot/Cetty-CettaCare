@@ -73,6 +73,32 @@
             resize: vertical;
         }
 
+        .file-input {
+            background: #f8faff;
+            border: 1px dashed #2563eb;
+            padding: 15px;
+            cursor: pointer;
+        }
+
+        .file-info {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        .file-list {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #1e3a8a;
+            overflow-wrap: anywhere;
+        }
+
+        .file-list li {
+            margin-left: 20px;
+            margin-bottom: 5px;
+        }
+
         .error {
             color: #dc2626;
             font-size: 13px;
@@ -163,7 +189,11 @@
             </div>
         @endif
 
-        <form action="{{ route('mahasiswa.pengaduan.store') }}" method="POST">
+        <form
+            action="{{ route('mahasiswa.pengaduan.store') }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
             @csrf
 
             <div class="form-group">
@@ -233,6 +263,29 @@
                 @enderror
             </div>
 
+            <!-- Upload Multiple File -->
+            <div class="form-group">
+                <label for="lampiran">Lampiran Bukti (Opsional)</label>
+
+                <input
+                    type="file"
+                    id="lampiran"
+                    name="lampiran[]"
+                    class="file-input"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    multiple
+                >
+
+                <div class="file-info">
+                    Maksimal 5 file. Format JPG, JPEG, PNG, atau PDF.
+                    Ukuran maksimal 2 MB per file.
+                </div>
+
+                <ul id="file-list" class="file-list"></ul>
+
+                <div id="file-error" class="error" role="alert"></div>
+            </div>
+
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
                     Kirim Pengaduan
@@ -247,6 +300,47 @@
     </div>
 </div>
 
+<script>
+    const inputLampiran = document.getElementById('lampiran');
+    const daftarFile = document.getElementById('file-list');
+    const pesanError = document.getElementById('file-error');
+
+    inputLampiran.addEventListener('change', function () {
+        daftarFile.innerHTML = '';
+        pesanError.textContent = '';
+        inputLampiran.setCustomValidity('');
+
+        const files = Array.from(inputLampiran.files);
+
+        if (files.length > 5) {
+            pesanError.textContent = 'Maksimal 5 file lampiran.';
+            inputLampiran.setCustomValidity(pesanError.textContent);
+            return;
+        }
+
+        for (const file of files) {
+            if (file.size > 2 * 1024 * 1024) {
+                pesanError.textContent =
+                    'Ukuran setiap file maksimal 2 MB.';
+                inputLampiran.setCustomValidity(pesanError.textContent);
+                return;
+            }
+
+            if (!/\.(jpg|jpeg|png|pdf)$/i.test(file.name)) {
+                pesanError.textContent =
+                    'Format file harus JPG, JPEG, PNG, atau PDF.';
+                inputLampiran.setCustomValidity(pesanError.textContent);
+                return;
+            }
+        }
+
+        files.forEach(function (file) {
+            const item = document.createElement('li');
+            item.textContent = file.name;
+            daftarFile.appendChild(item);
+        });
+    });
+</script>
+
 </body>
 </html>
-```

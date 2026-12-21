@@ -52,6 +52,7 @@
         <div class="table-responsive">
             <table class="table table-bordered table-hover align-middle"
                    style="background-color: white; color: #212529;">
+
                 <thead style="background-color: #e9ecef; color: #212529;">
                     <tr>
                         <th>No.</th>
@@ -61,6 +62,7 @@
                         <th>Lokasi</th>
                         <th>Tanggapan</th>
                         <th>Deskripsi</th>
+                        <th>Lampiran</th>
                         <th>Status</th>
                         <th style="min-width: 160px;">Aksi</th>
                     </tr>
@@ -76,7 +78,26 @@
                             <td>{{ $item->lokasi }}</td>
                             <td>{{ $item->tanggapan->count() }}</td>
                             <td>{{ $item->deskripsi }}</td>
+
+                            <td style="min-width: 130px;">
+                                @forelse ($item->lampiran as $file)
+                                    <div class="mb-2">
+                                        <a href="{{ asset('storage/' . $file->path_file) }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="btn btn-outline-primary btn-sm"
+                                           title="{{ $file->nama_file }}">
+                                            <i class="fa fa-paperclip me-1"></i>
+                                            Lihat {{ $loop->iteration }}
+                                        </a>
+                                    </div>
+                                @empty
+                                    <span class="text-muted">Tidak ada</span>
+                                @endforelse
+                            </td>
+
                             <td>{{ $item->status }}</td>
+
                             <td>
                                 <a href="{{ route('pengaduan.edit', $item->id) }}"
                                    class="btn btn-warning btn-sm">
@@ -99,7 +120,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center py-4">
+                            <td colspan="10" class="text-center py-4">
                                 Belum ada data pengaduan.
                             </td>
                         </tr>

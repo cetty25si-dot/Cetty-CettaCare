@@ -93,16 +93,97 @@
             color: #842029;
         }
 
-        .response-section {
+        /* LAMPIRAN PENGADUAN */
+
+        .attachment-section {
             margin-top: 30px;
             padding-top: 25px;
             border-top: 1px solid #eee;
         }
 
+        .attachment-section h3,
         .response-section h3 {
             color: #2457a7;
             margin-bottom: 18px;
             font-size: 18px;
+        }
+
+        .attachment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .attachment-card {
+            background: #f8faff;
+            border: 1px solid #dce6f5;
+            border-radius: 10px;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .attachment-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .file-pdf {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fce8e8;
+            color: #b91c1c;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 6px;
+        }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .view-file {
+            display: inline-block;
+            background: #2457a7;
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .view-file:hover {
+            background: #19427f;
+        }
+
+        .no-attachment {
+            background: #f8faff;
+            color: #777;
+            padding: 15px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        /* TANGGAPAN ADMIN */
+
+        .response-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
         }
 
         .response-card {
@@ -113,14 +194,14 @@
             margin-bottom: 15px;
         }
 
-        .response-card .admin-name {
+        .admin-name {
             color: #2457a7;
             font-size: 14px;
             font-weight: bold;
             margin-bottom: 8px;
         }
 
-        .response-card .response-text {
+        .response-text {
             color: #555;
             font-size: 14px;
             line-height: 1.7;
@@ -166,6 +247,10 @@
             .card {
                 padding: 20px;
             }
+
+            .attachment-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -173,7 +258,6 @@
 <body>
 
 <div class="container">
-
     <div class="card">
 
         <h2>Detail Pengaduan</h2>
@@ -215,7 +299,73 @@
             </p>
         </div>
 
+        <!-- LAMPIRAN PENGADUAN -->
+
+        <div class="attachment-section">
+
+            <h3>Lampiran Pengaduan</h3>
+
+            @forelse($pengaduan->lampiran as $file)
+
+                @if($loop->first)
+                    <div class="attachment-grid">
+                @endif
+
+                <div class="attachment-card">
+
+                    @if(in_array(
+                        strtolower(pathinfo($file->path_file, PATHINFO_EXTENSION)),
+                        ['jpg', 'jpeg', 'png']
+                    ))
+
+                        <img
+                            src="{{ asset('storage/' . $file->path_file) }}"
+                            alt="{{ $file->nama_file }}"
+                        >
+
+                    @else
+
+                        <div class="file-pdf">
+                            PDF
+                        </div>
+
+                    @endif
+
+                    <div class="file-name">
+                        {{ $file->nama_file }}
+                    </div>
+
+                    <div class="file-size">
+                        {{ number_format($file->ukuran_file / 1024, 1) }} KB
+                    </div>
+
+                    <a
+                        href="{{ asset('storage/' . $file->path_file) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="view-file"
+                    >
+                        Lihat Lampiran
+                    </a>
+
+                </div>
+
+                @if($loop->last)
+                    </div>
+                @endif
+
+            @empty
+
+                <div class="no-attachment">
+                    Tidak ada lampiran pada pengaduan ini.
+                </div>
+
+            @endforelse
+
+        </div>
+
         <!-- TANGGAPAN ADMIN -->
+
         <div class="response-section">
 
             <h3>Tanggapan Admin</h3>
@@ -255,7 +405,6 @@
         </a>
 
     </div>
-
 </div>
 
 </body>

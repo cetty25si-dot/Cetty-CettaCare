@@ -13,7 +13,12 @@ class PengaduanController extends Controller
 {
     public function index(): View
     {
-        $pengaduan = Pengaduan::with(['mahasiswa', 'kategoriData', 'tanggapan'])
+        $pengaduan = Pengaduan::with([
+            'mahasiswa',
+            'kategoriData',
+            'tanggapan',
+            'lampiran'
+        ])
             ->latest()
             ->get();
 
@@ -69,6 +74,7 @@ class PengaduanController extends Controller
 
         $kategori = Kategori::findOrFail($validated['kategori_id']);
         $validated['kategori'] = $kategori->nama_kategori;
+
         $pengaduan->update($validated);
 
         return redirect()->route('pengaduan.index')
